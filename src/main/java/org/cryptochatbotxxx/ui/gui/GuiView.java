@@ -3,8 +3,8 @@ package org.cryptochatbotxxx.ui.gui;
 import java.util.function.Consumer;
 
 import org.cryptochatbotxxx.network.NetworkManager;
-import org.cryptochatbotxxx.network.UsernameCallback;
 import org.cryptochatbotxxx.network.User;
+import org.cryptochatbotxxx.network.UsernameCallback;
 import org.cryptochatbotxxx.ui.UserView;
 
 import javafx.application.Application;
@@ -39,6 +39,8 @@ public class GuiView extends Application implements UserView
 
     private final ObservableList<User> onlineUsers = FXCollections.observableArrayList();
 
+    private GuiNotifications notifications;
+
     public GuiView(NetworkManager network, String[] args) 
     {
         GuiView.network = network;
@@ -63,7 +65,10 @@ public class GuiView extends Application implements UserView
     @Override
     public void start(Stage primaryStage) 
     {
-        network.setView(this);
+        this.network.setView(this);
+
+        this.notifications = new GuiNotifications(primaryStage, null);
+
         primaryStage.setTitle(APP_TITLE + " - Connexion");
         showLoginScene(primaryStage);
         primaryStage.show();
@@ -101,6 +106,9 @@ public class GuiView extends Application implements UserView
 
     private void showMainScene(Stage stage) 
     {
+
+        this.notifications.showNotificationBadge(true);
+
         ListView<User> contactList = createContactListView();
         VBox sidebar = new VBox(10, new Label("Utilisateurs en ligne"), contactList);
         sidebar.setPadding(new Insets(10));
