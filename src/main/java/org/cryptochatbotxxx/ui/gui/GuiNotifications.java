@@ -1,9 +1,8 @@
 package org.cryptochatbotxxx.ui.gui;
 
-import javafx.scene.SnapshotParameters;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -12,11 +11,14 @@ public class GuiNotifications
 {
     private final Stage stage;
     private final Image baseIcon;
+    private final Image notificationsIcon;
 
     public GuiNotifications(Stage stage, Image baseIcon) 
     {
         this.stage = stage;
         this.baseIcon = baseIcon;
+        this.notificationsIcon = createBadgedIcon(baseIcon);
+
         this.stage.getIcons().setAll(baseIcon);
     }
 
@@ -25,30 +27,47 @@ public class GuiNotifications
         if (!show) {
             this.stage.getIcons().setAll(baseIcon);
         } else {
-            double width = baseIcon.getWidth();
-            double height = baseIcon.getHeight();
-
-            Canvas canvas = new Canvas(width, height);
-            GraphicsContext gc = canvas.getGraphicsContext2D();
-
-            gc.drawImage(baseIcon, 0, 0);
-
-            double badgeRadius = width * 0.22;
-            double x = width - (badgeRadius * 2);
-            double y = height - (badgeRadius * 2);
-
-            gc.setFill(Color.RED);
-            gc.fillOval(x, y, badgeRadius * 2, badgeRadius * 2);
-
-            gc.setStroke(Color.WHITE);
-            gc.setLineWidth(width * 0.04);
-            gc.strokeOval(x, y, badgeRadius * 2, badgeRadius * 2);
-
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            WritableImage badgedImage = canvas.snapshot(params, null);
-
-            stage.getIcons().setAll(badgedImage);
+            this.stage.getIcons().setAll(notificationsIcon);
         }
+    }
+
+    private Image createBadgedIcon(Image source) {
+        int width = (int) source.getWidth();
+        int height = (int) source.getHeight();
+
+        if (width <= 0 || height <= 0) {
+            return source;
+        }
+
+        WritableImage output = new WritableImage(width, height);
+        PixelReader reader = source.getPixelReader();
+        PixelWriter writer = output.getPixelWriter();
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                writer.setColor(x, y, reader.getColor(x, y));
+            }
+        }
+
+        double radius = width * 0.22;
+        double borderWidth = width * 0.04;
+        double centerX = width - radius;
+        double centerY = height - radius;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                double dx = x - centerX;
+                double dy = y - centerY;
+                double distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance <= radius - borderWidth) {
+                    writer.setColor(x, y, Color.RED);
+                } else if (distance <= radius) {
+                    writer.setColor(x, y, Color.WHITE);
+                }
+            }
+        }
+
+        return output;
     }
 }

@@ -3,7 +3,6 @@ package org.cryptochatbotxxx.network;
 import java.net.InetAddress;
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -12,7 +11,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.cryptochatbotxxx.config.NetworkConfig;
 import org.cryptochatbotxxx.network.utils.NetworkUtils;
-import org.cryptochatbotxxx.network.User;
 import org.cryptochatbotxxx.ui.UserView;
 
 public class NetworkManager 
@@ -27,8 +25,14 @@ public class NetworkManager
     private User user;
     private UserView view;
 
-    private volatile AtomicBoolean usernameCanChange = new AtomicBoolean(false);
-    private volatile AtomicBoolean usernameNeedToChange = new AtomicBoolean(false);
+    enum PseudoState {
+        NeedToChange,
+        InValidation,
+        Validated
+    }
+
+    private AtomicBoolean usernameCanChange = new AtomicBoolean(false);
+    private AtomicBoolean usernameNeedToChange = new AtomicBoolean(false);
 
     public NetworkManager(String username, NetworkConfig config) 
     {

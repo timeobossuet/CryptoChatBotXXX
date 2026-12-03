@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.net.InetAddress;
 
 import org.cryptochatbotxxx.network.NetworkManager;
-import org.cryptochatbotxxx.network.User;
 import org.cryptochatbotxxx.network.protocols.UDPProtocol;
 
 public class TryUsernameProtocol extends UDPProtocol

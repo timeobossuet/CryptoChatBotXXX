@@ -1,5 +1,6 @@
 package org.cryptochatbotxxx.ui.gui;
 
+import java.io.InputStream;
 import java.util.function.Consumer;
 
 import org.cryptochatbotxxx.network.NetworkManager;
@@ -19,6 +20,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -65,9 +67,10 @@ public class GuiView extends Application implements UserView
     @Override
     public void start(Stage primaryStage) 
     {
-        this.network.setView(this);
+        network.setView(this);
 
-        this.notifications = new GuiNotifications(primaryStage, null);
+        Image logo = new Image(this.getClass().getClassLoader().getResourceAsStream("logo.png"));
+        this.notifications = new GuiNotifications(primaryStage, logo);
 
         primaryStage.setTitle(APP_TITLE + " - Connexion");
         showLoginScene(primaryStage);
@@ -106,9 +109,6 @@ public class GuiView extends Application implements UserView
 
     private void showMainScene(Stage stage) 
     {
-
-        this.notifications.showNotificationBadge(true);
-
         ListView<User> contactList = createContactListView();
         VBox sidebar = new VBox(10, new Label("Utilisateurs en ligne"), contactList);
         sidebar.setPadding(new Insets(10));
@@ -229,8 +229,11 @@ public class GuiView extends Application implements UserView
         }
     }
 
+    public GuiNotifications getNotifications() {return this.notifications; }
+
     private String formatUser(User user) 
     {
         return user.getUsername() + " (" + user.getAddress().getHostAddress() + ")";
     }
+
 }
